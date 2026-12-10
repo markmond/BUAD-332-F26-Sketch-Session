@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BUAD 332 Sketch Lab</title>
-<meta name="claude:search" content="An Instagram-style gallery of twelve class doodles, each re-imagined in five styles: pastel watercolour, clay relief, photoreal, carved wood and starry swirl. Visitors scroll a square grid, swipe each post through its six versions, drag a before-and-after slider against the original pencil sketch, and browse a wall of all 72 images by style. White feed layout with round story circles and likes.">
+<meta name="claude:search" content="An Instagram-style gallery of twelve class doodles, each re-imagined in five styles: pastel watercolour, clay relief, photoreal, carved wood and starry swirl. Visitors scroll a square grid, swipe each post through its six versions, drag a before-and-after slider against the original pencil sketch, browse a wall of all 72 images by style, and play short video reels of each sketch. White feed layout with round story circles and likes.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Gaegu:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -47,13 +47,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="av" aria-hidden="true"><div></div></div>
   <div>
    <h1>buad332.sketchlab</h1>
-   <div class="stats"><span><b>12</b> sketches</span><span><b>72</b> images</span><span><b>6</b> styles</span></div>
+   <div class="stats"><span><b>12</b> sketches</span><span><b>72</b> images</span><span><b>6</b> styles</span><span><b>12</b> reels</span></div>
   </div>
-  <p class="bio">Twelve doodles passed around the room and drawn over by everyone, then re-imagined in five styles. <span class="hand">Swipe a post. Drag the slider. Find your favourite.</span><small>BUAD 332 · Creative thinking · Dordt University</small></p>
+  <p class="bio">Twelve doodles passed around the room and drawn over by everyone, then re-imagined in five styles and set in motion. <span class="hand">Swipe a post. Drag the slider. Find your favourite.</span><small>BUAD 332 · Creative thinking · Dordt University</small></p>
  </div>
  <div class="stories" id="stories" aria-label="Show every post in one style"></div>
 </header>
-<nav class="tabs wrap" aria-label="Views"><a href="#grid"><svg width="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>Posts</a><a href="#wall"><svg width="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4h4v4H2zM8 4h4v4H8zM14 4h4v4h-4zM20 4h2v4h-2zM2 10h4v4H2zM8 10h4v4H8zM14 10h4v4h-4zM20 10h2v4h-2zM2 16h4v4H2zM8 16h4v4H8zM14 16h4v4h-4zM20 16h2v4h-2z"/></svg>Style wall</a><a href="#liked"><svg width="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>Liked</a></nav>
+<nav class="tabs wrap" aria-label="Views"><a href="#grid"><svg width="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>Posts</a><a href="#wall"><svg width="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4h4v4H2zM8 4h4v4H8zM14 4h4v4h-4zM20 4h2v4h-2zM2 10h4v4H2zM8 10h4v4H8zM14 10h4v4h-4zM20 10h2v4h-2zM2 16h4v4H2zM8 16h4v4H8zM14 16h4v4h-4zM20 16h2v4h-2z"/></svg>Style wall</a><a href="#reels"><svg width="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="M10 11.5v6l5-3z" fill="currentColor" stroke="none"/></svg>Reels</a><a href="#liked"><svg width="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>Liked</a></nav>
 
 <style>
 .view{display:none;padding:4px 0 64px}.view.on{display:block}
@@ -71,11 +71,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .wt .h{font-size:13px;font-weight:800;padding:6px 2px;position:sticky;top:46px;background:var(--bg);z-index:2}
 .wt .n{font-size:14px;font-weight:600;display:flex;align-items:center;line-height:1.2;padding-right:6px}
 .wt .tile{aspect-ratio:4/3;border-radius:6px}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.reel{position:relative;aspect-ratio:4/5;overflow:hidden;padding:0;border-radius:0;background:#111}
+.reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.reel:hover img{transform:scale(1.05)}
+.reel .pl{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#0007;display:grid;place-items:center;transition:transform .2s}
+.reel:hover .pl{transform:scale(1.12)}
+.reel span{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 10px;background:linear-gradient(transparent,#000b);color:#fff;font-weight:800;font-size:15px;text-align:left;line-height:1.2}
+.vid{position:relative;background:#000;display:grid;place-items:center;min-height:min(70vh,560px)}
+.vid iframe{width:100%;height:min(78vh,640px);border:0;display:block}
 .empty{padding:50px 20px;text-align:center;color:var(--mute)}
 </style>
 <main class="wrap">
  <section class="view" id="v-grid"><div class="grid" id="grid"></div><p class="note">Post titles are working names taken from the pictures.</p></section>
  <section class="view" id="v-wall"><div class="wall"><div class="wt" id="wall"></div></div><p class="note">Every row is one doodle; every column is one style. Click any image to open it.</p></section>
+ <section class="view" id="v-reels"><div class="reels" id="reels"></div><p class="note">Each reel animates one of the sketches. Videos stream from the class Drive folder.</p></section>
  <section class="view" id="v-liked"><div class="grid" id="liked"></div></section>
 </main>
 
@@ -119,6 +129,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 {
 const ST=['Pencil sketch','Pastel watercolour','Clay relief','Photoreal','Carved wood','Starry swirl'];
 const P=[['Snow cabin','A ski lift, a snowman and a cabin under a cartoon sun.'],['Treasure map','A pirate shows off his map above a ship, a chest and a grinning shark.'],["Santa's chimney",'Stockings, a crackling fire and Santa waving from a cut-away house.'],['Speed safari park','A koala at the wheel, a kangaroo, an emu and a sign promising one million mph.'],['Hair dryer storm','A giant hair dryer blows the clouds, the rain and everyone\'s hair sideways.'],['Butterfly orchard','Butterflies drift over a daisy and an apple tree in the rain.'],['Ski lift','Gondolas, a rescue helicopter and a skier stretched across the slope.'],['Rocket run','A rocket, an astronaut, two UFOs and someone watching it all from a chair.'],['Cracked phone','A curly-haired kid, a very cracked phone and a shocked shop assistant.'],['Prism rainbow','A torch, a prism and a rainbow, plus an alien holding a box of tissues.'],['Rush hour','A shark, a starfish-plane and a candy cane hold up traffic on the high street.'],["Cat's windowsill",'A cat, a snail, two mice and some cheese on a sunny sill.']];
+const R=[[2,'1AaOKuMzJ1XLh368-3N8eeNMPW1vZkeMh'],[1,'1BuAef9HqMgN7oiizk32SRAOJaA-uE4Eo'],[0,'1H51M1dZ5ZH4O6-u15U3nyZMhyGt0i6_M'],[9,'1ZVv1fTUNAqGLV7Z6Z4vDFkjPN11zXy91'],[8,'1_QUZK4P9rPjprukFAU-v3AZ1IA22b2DX'],[7,'1PN37BUyKQ68n2DzbalDyc4FY2JSVtrSh'],[10,'1pDsv_dCmI4NMG2fNZ-5hmFVgPOxzPnBG'],[5,'18snKDn3SpN4kbFmc29Lh-s3GNEyAT8lu'],[6,'1aV3xg44QOlTQ0m_3lmfThWGyWuJDKlSE'],[4,'1p51AfTKV-Tom9bun9CWxtlMN24k3y7AN'],[11,'1PPqVVRw_9WuKZc9JuILU43h-_s8e1RWt'],[3,'1USEhjskcVJ7brXX8-cDKs0wAPWlFkRlR']];
 const $=s=>document.querySelector(s),src=(i,v)=>'img/S'+String(i+1).padStart(3,'0')+'-V0'+(v+1)+'.jpg';
 let likes={};try{likes=JSON.parse(localStorage.getItem('sk-likes2')||'{}')}catch(e){}
 const keep=()=>{try{localStorage.setItem('sk-likes2',JSON.stringify(likes))}catch(e){}};
@@ -134,8 +145,17 @@ function drawLiked(){const L=P.map((p,i)=>i).filter(i=>likes[i]);$('#liked').inn
 $('#stories').onclick=e=>{const b=e.target.closest('.story');if(!b)return;cover=+b.dataset.v;try{localStorage.setItem('sk-cover',cover)}catch(x){}drawStories();drawGrid();drawLiked();if(location.hash=='#wall')location.hash='grid'};
 document.querySelector('main').onclick=e=>{const t=e.target.closest('.tile');if(t)openPost(+t.dataset.i,+t.dataset.v)};
 
+function drawReels(){$('#reels').innerHTML=R.map(([i],k)=>'<button class="reel" data-k="'+k+'" aria-label="Play reel: '+P[i][0]+'"><img src="'+src(i,5)+'" alt="" loading="lazy"><i class="pl"><svg width="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></i><span>'+P[i][0]+'</span></button>').join('')}
+$('#reels').onclick=e=>{const b=e.target.closest('.reel');if(b)openReel(+b.dataset.k)};
+function openReel(k){last=last||document.activeElement;const [i,id]=R[k];
+ $('#post').innerHTML='<div class="vid"><iframe src="https://drive.google.com/file/d/'+id+'/preview" allow="autoplay; fullscreen" allowfullscreen title="'+P[i][0]+' reel"></iframe></div><div class="side"><div class="who"><i></i>buad332.sketchlab<span class="tag">Reel</span></div><h3 id="pt">'+P[i][0]+'</h3><p class="desc">'+P[i][1]+'</p><p class="hint">Press play in the player. Use the corner button for full screen.</p><div class="steps">'+[0,1,5].map(j=>'<button data-j="'+j+'" aria-label="Open the '+ST[j]+' version"><img src="'+src(i,j)+'" alt=""><span>'+ST[j]+'</span></button>').join('')+'</div><button class="tog" id="seep">See the sketch post</button><p class="hint"><a href="#" id="prevr" style="color:inherit">‹ Previous reel</a> · <a href="#" id="nextr" style="color:inherit">Next reel ›</a></p></div>';
+ $('#modal').classList.add('on');document.body.style.overflow='hidden';
+ $('#post .steps').onclick=e=>{const b=e.target.closest('button');if(b)openPost(i,+b.dataset.j)};
+ $('#seep').onclick=()=>openPost(i,1);
+ $('#nextr').onclick=e=>{e.preventDefault();openReel((k+1)%12)};$('#prevr').onclick=e=>{e.preventDefault();openReel((k+11)%12)};
+ $('#close').focus()}
 let last=null;
-function openPost(i,v){last=document.activeElement;
+function openPost(i,v){last=last||document.activeElement;
  $('#post').innerHTML='<div class="cwrap" id="cw"><div class="car" id="car">'+ST.map((s,j)=>'<figure><img src="'+src(i,j)+'" alt="'+P[i][0]+', '+s+'"><img class="sk" src="'+src(i,0)+'" alt=""></figure>').join('')+'</div><div class="bar"></div><input class="drag" id="drag" type="range" min="0" max="100" value="50" aria-label="Reveal the original sketch"><button class="nav p" aria-label="Previous style">‹</button><button class="nav n" aria-label="Next style">›</button><div class="dots" id="dots">'+ST.map(()=>'<i></i>').join('')+'</div><div class="pop" id="pop"><svg width="110" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg></div></div>'+
  '<div class="side"><div class="who"><i></i>buad332.sketchlab<span class="tag" id="tag"></span></div><h3 id="pt">'+P[i][0]+'</h3><p class="desc">'+P[i][1]+'</p>'+
  '<div class="acts"><button class="heart'+(likes[i]?' on':'')+'" id="like" aria-label="Like" aria-pressed="'+!!likes[i]+'">'+heart+'<span>'+(likes[i]?'Liked':'Like')+'</span></button><button class="tog" id="cmp" aria-pressed="false">Compare with sketch</button></div>'+
@@ -156,13 +176,13 @@ function openPost(i,v){last=document.activeElement;
  car.ondblclick=()=>{like(true);const p=$('#pop');p.classList.remove('go');void p.offsetWidth;p.classList.add('go')};
  $('#nextp').onclick=e=>{e.preventDefault();openPost((i+1)%12,at())};
  $('#close').focus()}
-const closeM=()=>{$('#modal').classList.remove('on');document.body.style.overflow='';last&&last.focus()};
+const closeM=()=>{$('#modal').classList.remove('on');document.body.style.overflow='';$('#post').innerHTML='';last&&last.focus();last=null};
 $('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
-document.addEventListener('keydown',e=>{if(!$('#modal').classList.contains('on'))return;if(e.key=='Escape')closeM();if(e.target.id=='drag')return;if(e.key=='ArrowRight')$('#cw .n').click();if(e.key=='ArrowLeft')$('#cw .p').click()});
+document.addEventListener('keydown',e=>{if(!$('#modal').classList.contains('on'))return;if(e.key=='Escape')closeM();if(e.target.id=='drag')return;if(e.key=='ArrowRight')$('#cw .n')?.click();if(e.key=='ArrowLeft')$('#cw .p')?.click()});
 
-function route(){const h=location.hash.slice(1),v=['grid','wall','liked'].includes(h)?h:'grid';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+v))}
+function route(){const h=location.hash.slice(1),v=['grid','wall','reels','liked'].includes(h)?h:'grid';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+v))}
 addEventListener('hashchange',route);
-drawStories();drawGrid();drawWall();drawLiked();route();
+drawStories();drawGrid();drawWall();drawLiked();drawReels();route();
 }
 </script>
 </body>
