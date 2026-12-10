@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BUAD 332 Sketch Lab</title>
+<meta name="claude:search" content="An Instagram-style gallery of twelve class doodles, each re-imagined in five styles: pastel watercolour, clay relief, photoreal, carved wood and starry swirl. Visitors scroll a square grid, swipe each post through its six versions, drag a before-and-after slider against the original pencil sketch, and browse a wall of all 72 images by style. White feed layout with round story circles and likes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: proud, playful class showcase that people scroll and poke at
+   IDEA: the class's own photo feed; every post is one doodle passed through six hands
+   PICTURE: the grid of artwork itself, style "stories" above it, a 72-image wall below
+   COLOUR and TYPE: white paper, graphite ink, cobalt from the swirl style, pencil yellow; Figtree + Gaegu for handwriting
+   LAYOUT: one 960px column; profile, stories, tabs, then the work fills the screen */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0f13);--ink:light-dark(#17171b,#eeeef2);--mute:light-dark(#6b6b76,#9a9aa6);--line:light-dark(#e6e6ea,#262830);--card:light-dark(#f3f3f5,#191a20);--blue:#2346d8;--yel:#ffc83a;--ring:conic-gradient(var(--yel),#ff6a3d,#c23ad8,var(--blue),var(--yel))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;border-radius:10px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.hand{font-family:Gaegu,cursive}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.prof{display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,5vw,64px);align-items:center;padding:30px 0 18px}
+.av{width:clamp(88px,18vw,150px);aspect-ratio:1;border-radius:50%;padding:4px;background:var(--ring)}
+.av div{width:100%;height:100%;border-radius:50%;background:var(--bg) url(img/S008-V06.jpg) center/cover;border:4px solid var(--bg)}
+.prof h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 10px}.stats b{font-weight:800}
+.bio{margin:0;max-width:62ch}.bio .hand{font-size:21px;line-height:1.2;display:block;margin-top:4px}.bio small{color:var(--mute)}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 18px;scrollbar-width:none}
+.story{flex:none;display:grid;justify-items:center;gap:6px;width:80px;font-size:13px;padding:0;line-height:1.2}
+.story i{width:72px;height:72px;border-radius:50%;padding:3px;background:var(--line);display:block;transition:transform .2s}
+.story.on i{background:var(--ring)}.story:hover i{transform:scale(1.05)}
+.story img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg);display:block}
+.tabs{display:flex;border-top:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs a{flex:1;display:flex;gap:8px;justify-content:center;align-items:center;padding:12px 4px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;border-top:2px solid transparent;margin-top:-1px;min-height:46px}
+.tabs a.on{color:var(--ink);border-color:var(--ink)}
+@media(max-width:600px){.prof{grid-template-columns:auto 1fr;gap:16px;align-items:start}.bio{grid-column:1/-1}.stats{gap:12px;font-size:14px}}
+</style>
+<header class="wrap">
+ <div class="prof">
+  <div class="av" aria-hidden="true"><div></div></div>
+  <div>
+   <h1>buad332.sketchlab</h1>
+   <div class="stats"><span><b>12</b> sketches</span><span><b>72</b> images</span><span><b>6</b> styles</span></div>
+  </div>
+  <p class="bio">Twelve doodles passed around the room and drawn over by everyone, then re-imagined in five styles. <span class="hand">Swipe a post. Drag the slider. Find your favourite.</span><small>BUAD 332 · Creative thinking · Dordt University</small></p>
+ </div>
+ <div class="stories" id="stories" aria-label="Show every post in one style"></div>
+</header>
+<nav class="tabs wrap" aria-label="Views"><a href="#grid"><svg width="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>Posts</a><a href="#wall"><svg width="16" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4h4v4H2zM8 4h4v4H8zM14 4h4v4h-4zM20 4h2v4h-2zM2 10h4v4H2zM8 10h4v4H8zM14 10h4v4h-4zM20 10h2v4h-2zM2 16h4v4H2zM8 16h4v4H8zM14 16h4v4h-4zM20 16h2v4h-2z"/></svg>Style wall</a><a href="#liked"><svg width="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>Liked</a></nav>
+
+<style>
+.view{display:none;padding:4px 0 64px}.view.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tile{position:relative;aspect-ratio:1;overflow:hidden;padding:0;border-radius:0;background:var(--card)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s,opacity .3s}
+.tile:hover img{transform:scale(1.05)}
+.tile .ic{position:absolute;top:8px;right:8px;width:20px;color:#fff;filter:drop-shadow(0 1px 2px #0009)}
+.tile .ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:12px;color:#fff;font-weight:800;font-size:15px;background:linear-gradient(transparent 50%,#000a);opacity:0;transition:opacity .2s;text-align:left;line-height:1.2}
+.tile .ov small{font-weight:600;opacity:.85}
+.tile:hover .ov,.tile:focus-visible .ov{opacity:1}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.wall{overflow-x:auto;padding-bottom:6px}
+.wt{display:grid;grid-template-columns:110px repeat(6,minmax(96px,1fr));gap:4px;min-width:700px}
+.wt .h{font-size:13px;font-weight:800;padding:6px 2px;position:sticky;top:46px;background:var(--bg);z-index:2}
+.wt .n{font-size:14px;font-weight:600;display:flex;align-items:center;line-height:1.2;padding-right:6px}
+.wt .tile{aspect-ratio:4/3;border-radius:6px}
+.empty{padding:50px 20px;text-align:center;color:var(--mute)}
+</style>
+<main class="wrap">
+ <section class="view" id="v-grid"><div class="grid" id="grid"></div><p class="note">Post titles are working names taken from the pictures.</p></section>
+ <section class="view" id="v-wall"><div class="wall"><div class="wt" id="wall"></div></div><p class="note">Every row is one doodle; every column is one style. Click any image to open it.</p></section>
+ <section class="view" id="v-liked"><div class="grid" id="liked"></div></section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#000d;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.post{background:var(--bg);border-radius:14px;overflow:hidden;width:min(1040px,100%);max-height:94vh;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr)}
+.cwrap{position:relative;background:#0b0b0d}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:min(78vh,640px)}
+.car figure{flex:0 0 100%;margin:0;scroll-snap-align:center;position:relative}
+.car img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.car .sk{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0);display:none}
+.cmp .car .sk{display:block}.cmp .car figure:first-child .sk{display:none}
+.bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#fff;box-shadow:0 0 6px #0008;display:none;pointer-events:none}
+.bar::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:16px}
+.cmp .bar{display:block}.cmp.first .bar{display:none}
+.drag{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize;display:none}.cmp .drag{display:block}.cmp.first .drag{display:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;min-height:38px;border-radius:50%;background:#fffe;color:#111;font-size:22px;line-height:1;display:grid;place-items:center;padding:0;z-index:3;box-shadow:0 1px 4px #0004}
+.nav.p{left:10px}.nav.n{right:10px}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:5px;z-index:3;pointer-events:none}.dots i{width:7px;height:7px;border-radius:50%;background:#fff6}.dots i.on{background:#fff}
+.side{display:flex;flex-direction:column;padding:18px;gap:12px;overflow:auto}
+.side h3{margin:0;font-size:24px;line-height:1.1}
+.who{display:flex;gap:10px;align-items:center;font-weight:800}.who i{width:34px;height:34px;border-radius:50%;background:url(img/S008-V06.jpg) center/cover;border:2px solid var(--yel)}
+.tag{display:inline-block;background:var(--yel);color:#111;font-weight:800;border-radius:6px;padding:2px 9px;font-size:13px;margin-left:auto}
+.desc{margin:0;font-size:15px}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.acts button{padding:0 10px;display:flex;gap:6px;align-items:center;font-weight:700}
+.heart.on svg{fill:#ed2f55;stroke:#ed2f55}
+.tog{border:1px solid var(--line)!important;background:var(--card)!important}.tog[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.steps button{padding:0;aspect-ratio:4/3;overflow:hidden;border-radius:8px;position:relative;border:3px solid transparent;min-height:0}.steps button.on{border-color:var(--blue)}
+.steps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.steps span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000b);color:#fff;font-size:12px;font-weight:700;padding:10px 6px 4px;text-align:left}
+.x{position:absolute;top:8px;right:12px;color:#fff;font-size:34px;width:44px;line-height:1;z-index:21}
+.pop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:4}
+.pop.go{animation:pop .8s}@keyframes pop{30%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1)}}
+.hint{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:780px){.modal{padding:0}.post{grid-template-columns:1fr;border-radius:0;max-height:100vh;height:100%;overflow:auto;align-content:start}.car{height:min(62vh,520px)}}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="pt"><button class="x" id="close" aria-label="Close">×</button><div class="post" id="post"></div></div>
+
+<script>
+{
+const ST=['Pencil sketch','Pastel watercolour','Clay relief','Photoreal','Carved wood','Starry swirl'];
+const P=[['Snow cabin','A ski lift, a snowman and a cabin under a cartoon sun.'],['Treasure map','A pirate shows off his map above a ship, a chest and a grinning shark.'],["Santa's chimney",'Stockings, a crackling fire and Santa waving from a cut-away house.'],['Speed safari park','A koala at the wheel, a kangaroo, an emu and a sign promising one million mph.'],['Hair dryer storm','A giant hair dryer blows the clouds, the rain and everyone\'s hair sideways.'],['Butterfly orchard','Butterflies drift over a daisy and an apple tree in the rain.'],['Ski lift','Gondolas, a rescue helicopter and a skier stretched across the slope.'],['Rocket run','A rocket, an astronaut, two UFOs and someone watching it all from a chair.'],['Cracked phone','A curly-haired kid, a very cracked phone and a shocked shop assistant.'],['Prism rainbow','A torch, a prism and a rainbow, plus an alien holding a box of tissues.'],['Rush hour','A shark, a starfish-plane and a candy cane hold up traffic on the high street.'],["Cat's windowsill",'A cat, a snail, two mice and some cheese on a sunny sill.']];
+const $=s=>document.querySelector(s),src=(i,v)=>'img/S'+String(i+1).padStart(3,'0')+'-V0'+(v+1)+'.jpg';
+let likes={};try{likes=JSON.parse(localStorage.getItem('sk-likes2')||'{}')}catch(e){}
+const keep=()=>{try{localStorage.setItem('sk-likes2',JSON.stringify(likes))}catch(e){}};
+let cover=+(()=>{try{return localStorage.getItem('sk-cover')||1}catch(e){return 1}})();
+const heart='<svg width="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>';
+const stack='<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h11a3 3 0 0 1 3 3v11h-2V6a1 1 0 0 0-1-1H7z"/><rect x="3" y="7" width="14" height="14" rx="3"/></svg>';
+const tile=(i,v,extra='')=>'<button class="tile" data-i="'+i+'" data-v="'+v+'" aria-label="'+P[i][0]+', '+ST[v]+'"><img src="'+src(i,v)+'" alt="" loading="lazy">'+extra+'</button>';
+
+function drawStories(){$('#stories').innerHTML=ST.map((s,v)=>'<button class="story'+(v==cover?' on':'')+'" data-v="'+v+'" aria-pressed="'+(v==cover)+'"><i><img src="'+src(7,v)+'" alt=""></i>'+s+'</button>').join('')}
+function drawGrid(){$('#grid').innerHTML=P.map((p,i)=>tile(i,cover,stack+'<span class="ov">'+p[0]+'<small>'+ST[cover]+(likes[i]?' · ♥':'')+'</small></span>')).join('')}
+function drawWall(){$('#wall').innerHTML='<div class="h"></div>'+ST.map(s=>'<div class="h">'+s+'</div>').join('')+P.map((p,i)=>'<div class="n">'+p[0]+'</div>'+ST.map((s,v)=>tile(i,v)).join('')).join('')}
+function drawLiked(){const L=P.map((p,i)=>i).filter(i=>likes[i]);$('#liked').innerHTML=L.length?L.map(i=>tile(i,cover,stack+'<span class="ov">'+P[i][0]+'</span>')).join(''):'<div class="empty" style="grid-column:1/-1">No likes yet. Open a post and double-tap the picture.</div>'}
+$('#stories').onclick=e=>{const b=e.target.closest('.story');if(!b)return;cover=+b.dataset.v;try{localStorage.setItem('sk-cover',cover)}catch(x){}drawStories();drawGrid();drawLiked();if(location.hash=='#wall')location.hash='grid'};
+document.querySelector('main').onclick=e=>{const t=e.target.closest('.tile');if(t)openPost(+t.dataset.i,+t.dataset.v)};
+
+let last=null;
+function openPost(i,v){last=document.activeElement;
+ $('#post').innerHTML='<div class="cwrap" id="cw"><div class="car" id="car">'+ST.map((s,j)=>'<figure><img src="'+src(i,j)+'" alt="'+P[i][0]+', '+s+'"><img class="sk" src="'+src(i,0)+'" alt=""></figure>').join('')+'</div><div class="bar"></div><input class="drag" id="drag" type="range" min="0" max="100" value="50" aria-label="Reveal the original sketch"><button class="nav p" aria-label="Previous style">‹</button><button class="nav n" aria-label="Next style">›</button><div class="dots" id="dots">'+ST.map(()=>'<i></i>').join('')+'</div><div class="pop" id="pop"><svg width="110" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg></div></div>'+
+ '<div class="side"><div class="who"><i></i>buad332.sketchlab<span class="tag" id="tag"></span></div><h3 id="pt">'+P[i][0]+'</h3><p class="desc">'+P[i][1]+'</p>'+
+ '<div class="acts"><button class="heart'+(likes[i]?' on':'')+'" id="like" aria-label="Like" aria-pressed="'+!!likes[i]+'">'+heart+'<span>'+(likes[i]?'Liked':'Like')+'</span></button><button class="tog" id="cmp" aria-pressed="false">Compare with sketch</button></div>'+
+ '<p class="hint" id="hint">Swipe, use the arrow keys, or pick a style below. Double-tap the picture to like it.</p><div class="steps" id="steps">'+ST.map((s,j)=>'<button data-j="'+j+'" aria-label="'+s+'"><img src="'+src(i,j)+'" alt=""><span>'+s+'</span></button>').join('')+'</div>'+
+ '<p class="hint">Sketch '+(i+1)+' of 12 · <a href="#" id="nextp" style="color:inherit">Next post ›</a></p></div>';
+ $('#modal').classList.add('on');document.body.style.overflow='hidden';
+ const car=$('#car'),cw=$('#cw');
+ const at=()=>Math.round(car.scrollLeft/car.clientWidth);
+ const go=j=>{j=(j+6)%6;car.scrollTo({left:j*car.clientWidth,behavior:'smooth'})};
+ const sync=()=>{const j=at();[...$('#dots').children].forEach((d,n)=>d.classList.toggle('on',n==j));[...$('#steps').children].forEach((d,n)=>d.classList.toggle('on',n==j));$('#tag').textContent=ST[j];cw.classList.toggle('first',j==0)};
+ car.onscroll=sync;requestAnimationFrame(()=>{car.scrollLeft=v*car.clientWidth;sync()});
+ cw.querySelector('.p').onclick=()=>go(at()-1);cw.querySelector('.n').onclick=()=>go(at()+1);
+ $('#steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.j)};
+ $('#drag').oninput=e=>cw.style.setProperty('--x',e.target.value+'%');
+ $('#cmp').onclick=e=>{const on=cw.classList.toggle('cmp');e.currentTarget.setAttribute('aria-pressed',on);if(on&&at()==0)go(1);$('#hint').textContent=on?'Drag across the picture to wipe between the sketch and the style.':'Swipe, use the arrow keys, or pick a style below. Double-tap the picture to like it.'};
+ const like=force=>{if(force&&likes[i])return;likes[i]=!likes[i];if(!likes[i])delete likes[i];keep();const b=$('#like');b.classList.toggle('on',!!likes[i]);b.setAttribute('aria-pressed',!!likes[i]);b.lastChild.textContent=likes[i]?'Liked':'Like';drawGrid();drawLiked()};
+ $('#like').onclick=()=>like();
+ car.ondblclick=()=>{like(true);const p=$('#pop');p.classList.remove('go');void p.offsetWidth;p.classList.add('go')};
+ $('#nextp').onclick=e=>{e.preventDefault();openPost((i+1)%12,at())};
+ $('#close').focus()}
+const closeM=()=>{$('#modal').classList.remove('on');document.body.style.overflow='';last&&last.focus()};
+$('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
+document.addEventListener('keydown',e=>{if(!$('#modal').classList.contains('on'))return;if(e.key=='Escape')closeM();if(e.target.id=='drag')return;if(e.key=='ArrowRight')$('#cw .n').click();if(e.key=='ArrowLeft')$('#cw .p').click()});
+
+function route(){const h=location.hash.slice(1),v=['grid','wall','liked'].includes(h)?h:'grid';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+v))}
+addEventListener('hashchange',route);
+drawStories();drawGrid();drawWall();drawLiked();route();
+}
+</script>
+</body>
+</html>
